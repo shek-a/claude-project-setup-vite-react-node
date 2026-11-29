@@ -18,6 +18,7 @@ Setup, stack, and how to run everything: `README.md`.
 # Workflow
 - IMPORTANT: Test-driven. No production code without a failing test first. Follow the `test-driven-development` skill.
 - Never weaken or delete an existing test to get green. If a requirement changed, say so explicitly first.
+- In unit tests, replace only what crosses a boundary: repositories, other contexts, external services, the network, and the clock and ID generator. Domain objects and the code under test are always real. Details: the `test-driven-development` skill.
 - New feature, domain concept, or frontend capability: before any code, ask the user to run `/grill-me <the requirement>`, then `/implement <brief>`; only the user can start these two. `/grill-me` gathers the requirements, with no design, into a brief in `docs/requirements/`. Then `/implement <brief>` designs it (context map, domain document, contract, test list, through the `domain-driven-design` and `frontend-domain-modeling` skills), stops once for your review, then builds and commits it.
 - Check library and framework APIs against current docs with the Context7 MCP tools (`resolve-library-id`, then `query-docs`) instead of relying on memory; versions change APIs and defaults.
 
