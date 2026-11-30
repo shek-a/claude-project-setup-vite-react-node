@@ -21,6 +21,7 @@ Rules:
 - The clock and random values are ports too. Domain code receives `now` and new IDs as arguments; a use case gets them from injected `Clock` and `IdGenerator` ports, which tests replace with fixed values (`fixedClock("2026-10-01T09:00:00Z")`, `sequentialIds()`). Never mock `Date`, fake timers, or `Math.random` to control a domain test; if one seems necessary, the code reads the clock where it shouldn't.
 - Assert on the exact values a mock received, captured from `mock.calls` (e.g. the aggregate passed to `save`). Never `expect.anything()`.
 - A bug fix starts with a test that reproduces the bug.
+- A change to existing behaviour starts by updating the existing test that pins it to the new expectation, so it fails, and only then changes the code. Only tests the approved design lists as changing may be edited this way; any other existing test that fails is a regression.
 - Finish every turn green. Do not stop mid-cycle in red; the Stop hook will block it.
 - Green unit tests end a turn, not a task. A task is done when it meets the Definition of done in `CLAUDE.md`, which names the suite each kind of change must pass.
 

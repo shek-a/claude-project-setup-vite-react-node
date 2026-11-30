@@ -30,6 +30,13 @@ The brief settles what is needed; this step decides how. Do not change what the 
 1. Follow the `domain-driven-design` skill, steps 1 to 11, with the brief as its input. Answer each of the brief's "Questions for design" in the design, and show the answers in step 4. Leave out its step-12 review; step 4 below replaces it.
 2. If the brief has a user journey, also follow the `frontend-domain-modeling` skill, steps 1 to 9 (step 1 draws on the brief's user journey), leaving out its own review. For endpoints that do not exist yet, its step 3 uses the contract designed in step 9 of `domain-driven-design`.
 
+3. If the work changes something that already exists, work out the change impact from the code, not the documents:
+   - the existing behaviour that changes, from the brief's Current behaviour section;
+   - the existing tests that will change, each linked to the brief item that changes it, and the existing tests that prove what must stay the same;
+   - callers and consumers: the endpoints, frontend features, and other contexts that call what changes, and the consumers of events whose payload changes;
+   - data: existing records that a new or tightened rule would make invalid, and how they are migrated or grandfathered (ask the user when the brief does not say);
+   - compatibility: an endpoint or event payload that already-deployed clients rely on, which may need the old shape kept for a while.
+
 Write no production code in this step. The contract is designed and recorded in the domain document; it is written to `packages/shared` in step 5, test first.
 
 ## 4. Review the design, then stop
@@ -42,6 +49,7 @@ This is the one place the user reviews before code is written. Show:
   - each context interface (`index.ts`): the use cases other contexts call, and each domain event published, with its payload and the contexts that consume it;
 - the rule placement table from each domain document: every rule and edge case from the brief, the context that owns it, and its owner: an invariant of a named aggregate, a value object's validation, a rule spanning several aggregates, or a reaction to a named event, with any frontend check marked as usability only;
 - when the frontend was modelled, the frontend model: the capability, the DTO mappings, the split between server, UI, and derived state, and the user actions with their outcomes;
+- when the work changes existing behaviour, the change impact from step 3: what changes, the existing tests that change (each with its brief item) and those that prove what stays the same, the callers and consumers affected, any data migration, and compatibility;
 - the test list to build, in order, as test names under Domain, Application, and Frontend;
 - the suites the Definition of done in `CLAUDE.md` requires for the parts of the code these items change. Read it there; do not work from memory.
 
@@ -51,7 +59,7 @@ When starting from domain documents, show only the test list and the suites, and
 
 ## 5. Build
 
-Follow the `test-driven-development` skill, one item at a time, red, green, refactor, in the approved order. A contract change updates `packages/shared` and both apps in the same change. Keep the domain documents and the context map in step with the code as you go.
+Follow the `test-driven-development` skill, one item at a time, red, green, refactor, in the approved order. A changed rule starts with its existing test: update the expectation to the new behaviour the brief agreed, see it fail, then change the code. That is a changed requirement, not a weakened test; only the tests listed in the approved change impact may change this way. If any other existing test fails, the change broke something that should stay the same: fix the code, not the test. A contract change updates `packages/shared` and both apps in the same change. Keep the domain documents and the context map in step with the code as you go.
 
 The design is settled. If an item turns out to be ambiguous, or contradicts the documents or the code, delete any unfinished red test so the tree is green, then stop and ask instead of inventing a rule.
 

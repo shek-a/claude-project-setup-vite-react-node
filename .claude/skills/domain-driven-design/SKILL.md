@@ -11,7 +11,7 @@ Use this to decide **where things belong** and **what they are called**. It gove
 
 Work in this order. Later steps depend on earlier ones: aggregates derived before the language is settled are built on the wrong nouns.
 
-1. **Read what exists.** Read `docs/domain/*.md` for the current contexts and their language.
+1. **Read what exists.** Read `docs/domain/*.md` for the current contexts and their language. For every context the work touches, also read its code and tests: the aggregates, use cases, `index.ts`, and the tests that pin today's behaviour. Where the document and the code disagree, say so and settle with the user which is right before designing; a mature product's documents drift.
 2. **Take the requirements from the brief.** The input is a requirements brief in `docs/requirements/`, written by `/grill-me`: its language, rules, examples, and edge cases are agreed and are the naming authority for everything after. If there is no brief, interview the user as section 2 ("Grill") of `.claude/skills/grill-me/SKILL.md` describes and write the brief first. Ask about a gap the brief leaves as a grilling round, until it is settled, and add the answer to the brief. Steps 3–7 are your decisions; the user reviews them in step 12. The agreed terms go into `docs/domain/<context>.md` in step 8, not into a separate glossary file.
 3. **Classify the subdomain** as core, supporting, or generic. This sets how much modelling it deserves.
 4. **Place the work in a bounded context.** Decide whether it belongs to an existing context or needs a new one, and explain why. Draw boundaries around business capabilities (what the business does: rentals, fleet, billing), not around entities, database tables, or technical layers.

@@ -39,6 +39,15 @@ This repository holds the conventions for a React + Vite and Node monorepo, not 
 
 Until a workspace's `package.json` defines `typecheck` and `test`, the Stop hook skips them for that workspace; the lint hook needs ESLint installed.
 
+## Adopting it into an existing product
+
+The workflow designs from the domain documents and checks the code against them, so an existing product needs them first.
+
+1. Copy the files in as above, and fix what the lint hook and the Stop hook report before building anything new. Where a rule cannot be met yet, keep a list of the files that break it and fix them as you touch them; never loosen a rule or add an eslint-disable.
+2. For each bounded context the next few changes will touch, write `docs/domain/<context>.md` from the current code and tests, not from memory: the terms the code uses, the aggregates and their invariants, the use cases and how each is reached, the events, and the Rule placement. Record what the code does today, including the parts you would change; changing them is a feature for `/grill-me`.
+3. Draw `docs/domain/context-map.md` from the same reading.
+4. Then use `/grill-me` and `/implement` as usual. Each brief for a change records the Current behaviour, and `/implement` works out the change impact from the code before designing.
+
 ## Make it yours
 
 1. In `README.md`, replace every `<placeholder>` and delete the template comment at the top. Its "Getting started" section describes the finished setup above; adjust it to the commands you ended up with.

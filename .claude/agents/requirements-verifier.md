@@ -18,6 +18,8 @@ Build a traceability table with one row per requirement:
 - **Edge or failure case:** a test for that case, and, where the user would see it, the code that shows it to them.
 - **User-journey step:** a journey test in `apps/webapp/e2e/` (`ui` or `integrated`) that walks it, or, for a step inside one component, a component test.
 - **Out of scope:** confirmation that the diff does not build it. Name any code that does.
+- **Changes (from Current behaviour):** the existing test updated to assert the new behaviour, and no remaining test or code path that still does the old one.
+- **Stays the same:** an existing test, passing and unchanged in the diff, that would fail if that behaviour changed. If none exists, the row is `missing`.
 - **Question for design:** where the design answered it (the domain document, or the code).
 
 Read each test you cite. Do not rely on its name: confirm it asserts what the row claims. You may run a single test file to confirm it passes; do not edit files.

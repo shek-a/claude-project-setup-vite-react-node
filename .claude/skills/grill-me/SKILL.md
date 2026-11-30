@@ -21,6 +21,7 @@ Read `docs/domain/*.md` for the current contexts and their language, and `docs/r
 
 Follow the `grilling` skill on the requirement. The design tree is the business only:
 - the problem, and who triggers each action;
+- when the requirement changes something that exists: what happens today (read it from the code and tests, and confirm it with the user), what should happen instead, and what nearby behaviour must stay the same;
 - the rules: what must always be true and what must never happen;
 - concrete examples with real numbers;
 - edge cases, what can go wrong, and what should happen then;
