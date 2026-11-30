@@ -67,18 +67,31 @@ Then check the rest of the Definition of done:
 - `docs/domain/<context>.md`, `docs/domain/context-map.md`, and the contract match the code;
 - nothing is left TODO, skipped, or `.only`.
 
-## 7. Review
+## 7. Verify against the requirements
+
+The suites prove the code does what the tests say; this step proves the tests cover what the brief asked for. It comes before review, because closing a gap adds code, and that code should be reviewed.
+
+Run the `requirements-verifier` agent with the brief (or, when building from domain documents, the documents and the items built). It traces every rule, example, edge case, user-journey step, out-of-scope item, and design question to evidence and marks each `proven`, `missing`, `weak`, or `out of scope built`.
+
+- **`missing` or `weak`:** write the failing test it describes, then make it pass through the TDD cycle.
+- **`out of scope built`, or something no requirement asked for:** remove it, unless the user agrees to keep it.
+- **A row the brief does not settle:** stop and ask the user, then record the answer in the brief.
+
+After any change, rerun the affected suites from step 6 and the verifier once more. Every row must be `proven` before review.
+
+## 8. Review
 
 Run the `code-reviewer` agent. For each finding, fix it (through a failing test first when it changes behaviour) or decline it with a reason. After fixes, rerun the affected suites from step 6. If a fix changed behaviour, run the reviewer once more.
 
-## 8. Commit
+## 9. Commit
 
 Stage the files this change touched by name, not with `git add -A`, and make one commit on the current branch. The message says which behaviours now exist, in the domain documents' terms, and lists the suites that ran. Do not push, open a pull request, or merge.
 
-## 9. Report
+## 10. Report
 
 Tell the user:
 - the items built, and any you stopped on, with why;
 - each suite you ran and its result, and any you did not run, with why (never describe a skipped suite as passing);
+- the requirements traceability table from step 7, and any gap you closed;
 - the reviewer's findings, each marked fixed or declined with the reason;
 - the branch and the commit hash.
