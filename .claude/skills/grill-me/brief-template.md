@@ -5,6 +5,12 @@ What is needed and why, in the business's words. No design: bounded contexts, ag
 ## Problem
 One paragraph: what is wrong or missing today, and who it hurts.
 
+## Current behaviour
+Only when the change alters something that already exists. Confirmed against the code, not from memory.
+- **Today:** what happens now.
+- **Changes to:** what should happen instead.
+- **Stays the same:** behaviour nearby that must not change.
+
 ## Actors
 Who triggers each action, and who is affected.
 
