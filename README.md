@@ -128,6 +128,7 @@ The repo is set up so Claude follows the same conventions you do:
 - **`.claude/rules/`** — always-on rules, loaded for the files they apply to (TypeScript, React, Tailwind, backend architecture, the API contract).
 - **`.claude/skills/`** — the workflows. A feature takes two commands: `/grill-me <the requirement>` interviews you until you share an understanding and writes the requirements, with no design, as a brief in `docs/requirements/`; `/implement <brief>` designs it (context map, domain document, contract, test list), stops once for your review, then builds it through to a reviewed commit. Underneath, `domain-driven-design` and `frontend-domain-modeling` do the modelling, `test-driven-development` governs all production code, and `coding-standards` has worked examples. `grilling` is vendored from [mattpocock/skills](https://github.com/mattpocock/skills), and `grill-me` adapted from it, under its MIT licence.
 - **`.claude/hooks/`** — the gates: ESLint runs after every edit, and a turn can't end with failing typechecks or tests.
+- **`.claude/agents/requirements-verifier.md`** — checks a change against its requirements brief, tracing each rule, example, edge case, and journey step to a passing test.
 - **`.claude/agents/code-reviewer.md`** — reviews a diff against the domain documents and the rules.
 
 ### Building a feature: `/grill-me`, then `/implement`
@@ -158,7 +159,7 @@ Claude designs the change from the brief and stops once for your review, showing
 
 For this example: an `extendRental` use case in the `rentals` context with the overlap and 14-day rules as invariants of the rental, a `POST /api/rentals/:id/extension` endpoint in the shared contract, and an extend form in the webapp's `manage-rentals` feature.
 
-Ask for changes or approve. After approval it builds each test-list item test first (red, green, refactor), runs typecheck, the unit tests, and `yarn workspace webapp test:e2e` (the contract changed), runs the `code-reviewer` and fixes or declines each finding, then makes one commit and reports what ran and what did not. It never pushes or opens a pull request; that is yours to do.
+Ask for changes or approve. After approval it builds each test-list item test first (red, green, refactor), runs typecheck, the unit tests, and `yarn workspace webapp test:e2e` (the contract changed), has the `requirements-verifier` trace every requirement in the brief to a passing test (closing any gap test first), runs the `code-reviewer` and fixes or declines each finding, then makes one commit and reports what ran and what did not. It never pushes or opens a pull request; that is yours to do.
 
 **Variations**
 - **Something already designed:** `/implement docs/domain/rentals.md "rejects an extension that overlaps another booking"` builds named test-list items without a brief.
