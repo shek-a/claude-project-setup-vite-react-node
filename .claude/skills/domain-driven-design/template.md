@@ -43,4 +43,7 @@ Every rule and edge case this context owns, and its owner: an invariant of a nam
 - Application:
 - Frontend:
 
+## Known design debt
+Where the current design is strained, recorded when a change was built within it instead of restructuring first: what is strained, where, and the signal that showed it. Remove an entry when a restructure resolves it.
+
 ## Out of scope

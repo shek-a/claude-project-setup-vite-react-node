@@ -37,6 +37,8 @@ The brief settles what is needed; this step decides how. Do not change what the 
    - data: existing records that a new or tightened rule would make invalid, and how they are migrated or grandfathered (ask the user when the brief does not say);
    - compatibility: an endpoint or event payload that already-deployed clients rely on, which may need the old shape kept for a while.
 
+4. If the design-fit check in `domain-driven-design` finds that a context needs restructuring, do not restructure, and do not pick an option: prepare the three options it describes for the review.
+
 Write no production code in this step. The contract is designed and recorded in the domain document; it is written to `packages/shared` in step 5, test first.
 
 ## 4. Review the design, then stop
@@ -50,14 +52,17 @@ This is the one place the user reviews before code is written. Show:
 - the rule placement table from each domain document: every rule and edge case from the brief, the context that owns it, and its owner: an invariant of a named aggregate, a value object's validation, a rule spanning several aggregates, or a reaction to a named event, with any frontend check marked as usability only;
 - when the frontend was modelled, the frontend model: the capability, the DTO mappings, the split between server, UI, and derived state, and the user actions with their outcomes;
 - when the work changes existing behaviour, the change impact from step 3: what changes, the existing tests that change (each with its brief item) and those that prove what stays the same, the callers and consumers affected, any data migration, and compatibility;
+- for each existing context the work touches, the design-fit verdict; where one needs restructuring, what is strained (with file references), the proposed restructure and its cost, and the three options for the user to choose from;
 - the test list to build, in order, as test names under Domain, Application, and Frontend;
 - the suites the Definition of done in `CLAUDE.md` requires for the parts of the code these items change. Read it there; do not work from memory.
 
-Wait for the user's approval, and apply any changes they ask for. Their approval is the test-list approval the `test-driven-development` skill asks for.
+Wait for the user's approval, and apply any changes they ask for. When a context needs restructuring, the user's choice of option is part of that approval. Their approval is the test-list approval the `test-driven-development` skill asks for.
 
 When starting from domain documents, show only the test list and the suites, and wait for confirmation, unless the user approved that list earlier in this conversation.
 
 ## 5. Build
+
+If the user chose to restructure first, do that before any feature work: move and reshape the code with every existing test green and its assertions unchanged, update the domain documents and context map, run the suites from step 6, and commit it on its own. Then build the feature.
 
 Follow the `test-driven-development` skill, one item at a time, red, green, refactor, in the approved order. A changed rule starts with its existing test: update the expectation to the new behaviour the brief agreed, see it fail, then change the code. That is a changed requirement, not a weakened test; only the tests listed in the approved change impact may change this way. If any other existing test fails, the change broke something that should stay the same: fix the code, not the test. A contract change updates `packages/shared` and both apps in the same change. Keep the domain documents and the context map in step with the code as you go.
 
@@ -93,7 +98,7 @@ Run the `code-reviewer` agent. For each finding, fix it (through a failing test 
 
 ## 9. Commit
 
-Stage the files this change touched by name, not with `git add -A`, and make one commit on the current branch. The message says which behaviours now exist, in the domain documents' terms, and lists the suites that ran. Do not push, open a pull request, or merge.
+Stage the files this change touched by name, not with `git add -A`, and make one commit on the current branch (after the separate restructuring commit, when the user chose that option). The message says which behaviours now exist, in the domain documents' terms, and lists the suites that ran. Do not push, open a pull request, or merge.
 
 ## 10. Report
 

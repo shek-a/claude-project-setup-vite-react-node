@@ -16,6 +16,7 @@ Written from [`.claude/skills/domain-driven-design/template.md`](../../.claude/s
 - **Public interface** — what this context exposes to others, the events it publishes (with payload and consumers), and the direction of each integration.
 - **Rule placement** — each rule and edge case, and what owns it: an aggregate's invariant, a value object, a rule spanning aggregates, or a reaction to an event.
 - **Test list** — the behaviors to build, as test names.
+- **Known design debt** — where the design is strained, recorded when a change was built within it instead of restructuring first.
 - **Out of scope.**
 
 ## How these documents are used
