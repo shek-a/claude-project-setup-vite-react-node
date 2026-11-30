@@ -14,7 +14,7 @@ Work in this order. Later steps depend on earlier ones: aggregates derived befor
 1. **Read what exists.** Read `docs/domain/*.md` for the current contexts and their language. For every context the work touches, also read its code and tests: the aggregates, use cases, `index.ts`, and the tests that pin today's behaviour. Where the document and the code disagree, say so and settle with the user which is right before designing; a mature product's documents drift.
 2. **Take the requirements from the brief.** The input is a requirements brief in `docs/requirements/`, written by `/grill-me`: its language, rules, examples, and edge cases are agreed and are the naming authority for everything after. If there is no brief, interview the user as section 2 ("Grill") of `.claude/skills/grill-me/SKILL.md` describes and write the brief first. Ask about a gap the brief leaves as a grilling round, until it is settled, and add the answer to the brief. Steps 3–7 are your decisions; the user reviews them in step 12. The agreed terms go into `docs/domain/<context>.md` in step 8, not into a separate glossary file.
 3. **Classify the subdomain** as core, supporting, or generic. This sets how much modelling it deserves.
-4. **Place the work in a bounded context.** Decide whether it belongs to an existing context or needs a new one, and explain why. Draw boundaries around business capabilities (what the business does: rentals, fleet, billing), not around entities, database tables, or technical layers.
+4. **Place the work in a bounded context.** Decide whether it belongs to an existing context or needs a new one, and explain why. Draw boundaries around business capabilities (what the business does: rentals, fleet, billing), not around entities, database tables, or technical layers. When it touches an existing context, check that the existing design still fits the new requirement before going on (see [Does the existing design still fit?](#does-the-existing-design-still-fit)).
 5. **Define the context's interface**: the use cases it publishes, the DTOs they speak, the domain events it publishes with their payload and consumers, which contexts are upstream and downstream, and whether each integration is a command or a reaction.
 6. **List the invariants**: the rules that must never be violated ("a car cannot be rented to two customers over the same period", "a rental cannot end before it starts").
 7. **Derive aggregates from the invariants**, then classify each type as entity or value object. Do not start by drawing boxes around nouns.
@@ -22,7 +22,7 @@ Work in this order. Later steps depend on earlier ones: aggregates derived befor
 9. **Derive the contract**: the endpoint declarations to add to `packages/shared/src/<context>/contract.ts` (method, path, request, response, error union with each error's HTTP status, branded IDs) and a fixture factory per response. Record each endpoint's method, path, and errors with their HTTP status in the document's Use cases table; the declarations themselves are written in `packages/shared` during implementation, test first. Both apps bind to these; see `.claude/rules/contract.md`.
 10. **Update the context map** in `docs/domain/context-map.md`, creating it from [context-map-template.md](context-map-template.md) if it does not exist: this context, the endpoints it exposes, the calls it makes to other contexts, and the events it publishes and consumes. It is the one diagram of how the contexts fit together; keep it in step with every context document.
 11. **Derive the test list**: behaviors as test names for domain, application, and frontend. When the work has a UI, the frontend items come from step 9 of the `frontend-domain-modeling` skill; do not write them twice. This is the backlog for the `test-driven-development` skill.
-12. **Stop and ask the user to review** the context map, the document (including its rule placement and the events it publishes), the contract and the test list before any implementation starts. Modelling decisions are expensive to reverse and cheap to discuss.
+12. **Stop and ask the user to review** the design-fit verdict for each existing context touched (with the options when one needs restructuring), the context map, the document (including its rule placement and the events it publishes), the contract and the test list before any implementation starts. Modelling decisions are expensive to reverse and cheap to discuss.
 
 ## Strategic design
 
@@ -250,6 +250,31 @@ class CarReturnedLate {
 ```
 
 Raise events from the aggregate root; handlers react to them. Events are the mechanism for the "one aggregate per transaction" rule (the second aggregate reacts to the event rather than being modified in the same transaction), and they are how bounded contexts communicate without coupling.
+
+## Does the existing design still fit?
+
+Check this whenever the work touches an existing context (step 4). A mature model was shaped by earlier requirements, and a new one may no longer fit it. Compare the requirement with the context's code and domain document, looking for these signals:
+
+| Signal | What it suggests |
+| --- | --- |
+| A term in the brief means something different from what it means in the context | Two models in one context: split it, or the work belongs in another context |
+| A new rule spans several aggregates, or has no natural owner and would end up in a use case | A wrong aggregate boundary, or a missing concept |
+| An aggregate would need a large or growing collection | The boundary is too wide; reference by ID instead |
+| The change has to edit many contexts, or creates a dependency in both directions | Capabilities split across the wrong boundaries; one direction should be an event |
+| A context's interface grows to serve one caller's needs | The caller owns that concept, or a context is missing |
+| The domain document's Known design debt already names this area | The recorded debt is now in the way |
+
+Give each context a verdict:
+- **Fits.** Design the work into it as usual.
+- **Fits after a local refactor.** The fix stays inside one context and changes no interface (extracting a value object, moving a rule onto the entity that owns it). It happens in the refactor step of the build; nothing to decide.
+- **Needs restructuring.** Boundaries, aggregates, a context's interface, or data ownership would have to change.
+
+Never restructure on your own. For **needs restructuring**, describe what is strained (the signal, with file references), the restructure that would fix it, and what it costs, then put these options to the user in the review:
+1. **Restructure first, then build the feature.** The restructure changes no behaviour: existing tests keep their assertions and stay green (only imports and file locations may change), and it is committed on its own before the feature, with the domain documents and context map updated to match.
+2. **Build within the current design, and record the debt.** Add what is strained, where, and which signal showed it, under Known design debt in the domain document.
+3. **Make the restructure its own piece of work,** through `/grill-me` and `/implement`. The feature waits for it, or goes ahead under option 2.
+
+A restructure that needs a data migration, or changes an interface other callers or deployed clients depend on, is too big for option 1: it is option 3.
 
 ## Where this skill stops
 
