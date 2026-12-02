@@ -30,6 +30,12 @@ const noCrossAppImports = (otherApp) => ({
   message: "Apps never import each other: share through packages/shared.",
 });
 
+// A context reaches another only through an adapter in its infrastructure/ (the shared kernel excepted).
+const noOtherContextImports = {
+  regex: "^@/(?!(shared-kernel|config|testing)(/index)?$)[^/]+(/index)?$",   // src/config and src/testing are not contexts
+  message: "domain/ and application/ never import another context: declare a port in application/ and implement it with an adapter in infrastructure/.",
+};
+
 // Boundary policies are last-match-wins: an element reaches others only through index.ts,
 // and a later policy re-allows imports within the same element.
 const throughIndexOnly = (fromTypes, toTypes, message) => ({
@@ -105,11 +111,16 @@ export default tseslint.config(
     },
   },
   {
+    // Application layer: other contexts only through a port and an adapter
+    files: ["apps/backend/src/*/application/**/*.ts"],
+    rules: { "no-restricted-imports": ["error", { patterns: [noRelativeImports, noCrossAppImports("webapp"), noOtherContextImports] }] },
+  },
+  {
     // Backend domain layer must stay pure
     files: ["apps/backend/src/*/domain/**/*.ts"],
     rules: {
       "no-restricted-imports": ["error", {
-        patterns: [noRelativeImports, noCrossAppImports("webapp"), {
+        patterns: [noRelativeImports, noOtherContextImports, noCrossAppImports("webapp"), {
           group: ["express", "fastify", "@prisma/*", "drizzle-orm*", "**/infrastructure/**", "**/http/**", "**/application/**"],
           message: "The domain layer must not depend on frameworks, infrastructure, or outer layers.",
         }],

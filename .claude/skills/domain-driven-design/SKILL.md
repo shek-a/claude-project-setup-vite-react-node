@@ -90,6 +90,29 @@ export type { AccountOpened } from "@/accounts/domain/events";
 
 Getting this backwards produces contexts that depend on each other in both directions, which is the failure mode the boundaries were drawn to prevent.
 
+**The caller defines what it needs; an adapter calls the other context.** A use case never imports another context directly. The calling context declares a port in its own `application/`, in its own terms, and an adapter in its `infrastructure/` implements that port by calling the other context's `index.ts` and translating the result. That adapter is the anti-corruption layer: the one place the other context's DTOs and failures appear.
+
+```ts
+// apps/backend/src/rentals/application/ports/car-availability.ts: what rentals needs, in rentals' terms
+export interface CarAvailability {
+  isBookable(carId: CarId, period: RentalPeriod): Promise<boolean>;
+}
+```
+
+```ts
+// apps/backend/src/rentals/infrastructure/fleet-car-availability.ts: the only rentals file that knows fleet exists
+import { checkAvailability } from "@/fleet";
+
+export const fleetCarAvailability: CarAvailability = {
+  async isBookable(carId, period) {
+    const result = await checkAvailability({ carId, from: period.start, to: period.end });
+    return result.ok && result.value.status === "available";   // fleet's statuses stop here
+  },
+};
+```
+
+The use case depends on `CarAvailability`, its tests replace it with a fixed answer, and `composition.ts` wires in the fleet adapter. When fleet changes, only the adapter changes. ESLint stops `domain/` and `application/` importing another context, so this is the only route.
+
 **Tooling enforces the boundary.** `eslint-plugin-boundaries` in `eslint.config.mjs` makes any import of another context other than its `index.ts` a lint error. Lint cannot see an `index.ts` that exports an aggregate or entity; the `code-reviewer` checks that.
 
 **Direction of dependency is a decision.** When two contexts integrate, name which is upstream and which is downstream, and record it in the doc's Public interface section. A downstream context either conforms to the upstream language or wraps it in a translation layer; drifting between the two without deciding is how the boundary erodes.
