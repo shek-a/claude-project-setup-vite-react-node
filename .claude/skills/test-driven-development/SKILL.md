@@ -17,7 +17,7 @@ Rules:
 - One behavior per test. Test names read as domain statements, e.g. `rejects an order with no line items`.
 - Organize tests around business capabilities, not the source file structure. There is no one test file per class: a file describes one capability (`order-cancellation.test.ts`, not `OrderCancellationService.test.ts`) and exercises whatever classes implement it.
 - Test observable behavior through public interfaces. Never test private methods or assert on internal calls.
-- Mock only at ports: repositories (the persistence layer), other contexts' public interfaces, external services, the network. Never mock domain objects, and never mock a module inside the layer under test.
+- Mock only at ports: repositories (the persistence layer), the ports a context defines for the other contexts it calls (each adapter behind such a port is tested against the real other context), external services, the network. Never mock domain objects, and never mock a module inside the layer under test.
 - The clock and random values are ports too. Domain code receives `now` and new IDs as arguments; a use case gets them from injected `Clock` and `IdGenerator` ports, which tests replace with fixed values (`fixedClock("2026-10-01T09:00:00Z")`, `sequentialIds()`). Never mock `Date`, fake timers, or `Math.random` to control a domain test; if one seems necessary, the code reads the clock where it shouldn't.
 - Assert on the exact values a mock received, captured from `mock.calls` (e.g. the aggregate passed to `save`). Never `expect.anything()`.
 - A bug fix starts with a test that reproduces the bug.
